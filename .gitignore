@@ -1,0 +1,53 @@
+# Node.js
+node_modules/
+dist/
+build/
+coverage/
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# AI Models and Cache
+.model-cache/
+.cache/
+*.safetensors
+*.pth
+*.pt
+*.onnx
+pytorch_model.bin
+
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Uploaded files
+uploads/
+
+# Qdrant database
+qdrant_storage/
+qdrant_data/
+qdrant/storage/
+
+# Local databases and backups
+*.db
+*.sqlite
+*.sqlite3
+*.dump
+
+# Logs
+*.log
+
+# VS Code
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
