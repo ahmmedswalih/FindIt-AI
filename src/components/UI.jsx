@@ -1,11 +1,17 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import * as I from 'lucide-react';
 import { useApp } from '../context/AppContext';
 
 export const Logo = () => <Link className="logo" to="/"><span><I.SearchCheck size={19}/></span><strong>FindIt</strong><small>AI</small></Link>;
 export function ThemeToggle() { const { theme, toggleTheme } = useApp(); const isDark = theme === 'dark'; return <button type="button" className="icon-button" aria-label={`Switch to ${isDark ? 'light' : 'dark'} theme`} onClick={toggleTheme}>{isDark ? <I.Sun size={18}/> : <I.Moon size={18}/>}</button>; }
-export function PublicNav() { return <header className="public-nav"><Logo/><nav aria-label="Public navigation"><NavLink to="/">Home</NavLink><NavLink to="/about">About</NavLink><NavLink to="/how-it-works">How it works</NavLink></nav><div className="nav-actions"><ThemeToggle/><Link to="/access" className="text-link">Login</Link><Link to="/access" className="btn small">Let's start</Link></div></header>; }
+export function IrisSelect({ value, onChange, options, ariaLabel = 'Select an option' }) {
+  const [open, setOpen] = useState(false); const root = useRef(null); const selected = options.find(option => option.value === value) || options[0];
+  useEffect(() => { const close = event => { if (!root.current?.contains(event.target)) setOpen(false); }; document.addEventListener('mousedown', close); return () => document.removeEventListener('mousedown', close); }, []);
+  const keyDown = event => { if (event.key === 'Escape') setOpen(false); if (event.key === 'ArrowDown' || event.key === 'Enter' || event.key === ' ') { event.preventDefault(); setOpen(true); } };
+  return <div className={`iris-select ${open ? 'open' : ''}`} ref={root}><button type="button" className="iris-select-trigger" aria-label={ariaLabel} aria-haspopup="listbox" aria-expanded={open} onKeyDown={keyDown} onClick={() => setOpen(value => !value)}><span>{selected.label}</span><I.ChevronDown size={16}/></button>{open && <div className="iris-select-menu" role="listbox" aria-label={ariaLabel}>{options.map(option => <button type="button" role="option" aria-selected={option.value === value} className={option.value === value ? 'selected' : ''} key={option.value} onClick={() => { onChange(option.value); setOpen(false); }}>{option.label}{option.value === value && <I.Check size={15}/>}</button>)}</div>}</div>;
+}
+export function PublicNav({ authFlow = false }) { return <header className="public-nav"><Logo/><nav aria-label="Public navigation"><NavLink to="/">Home</NavLink><NavLink to="/how-it-works">How it works</NavLink><NavLink to="/about">About</NavLink></nav><div className="nav-actions"><ThemeToggle/>{authFlow ? <Link to="/access" className="btn small ghost">Back to Access Choices</Link> : <Link to="/access" className="btn small">Let's start</Link>}</div></header>; }
 
 const memberNav = (base) => [['LayoutDashboard', 'Overview', base], ['CirclePlus', 'Report lost item', `${base}/report-lost`], ['PackagePlus', 'Report found item', `${base}/report-found`], ['ClipboardList', 'My reports', `${base}/search`], ['Sparkles', 'Possible matches', `${base}/matches`], ['BadgeCheck', 'My claims', `${base}/claims`], ['Bell', 'Notifications', `${base}/notifications`], ['UserRound', 'Profile & settings', `${base}/profile`]];
 const adminNav = [['LayoutDashboard', 'Overview', '/admin'], ['ClipboardList', 'Lost reports', '/admin/lost-items'], ['PackageSearch', 'Found reports', '/admin/found-items'], ['Sparkles', 'AI matches', '/admin/matches'], ['ScanText', 'OCR results', '/admin/ocr-results'], ['BadgeCheck', 'Claims queue', '/admin/claims'], ['Users', 'Users', '/admin/users']];
